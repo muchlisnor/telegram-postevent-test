@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini App Test P1+P2</title>
+<style>
+  body{font-family:sans-serif;padding:16px;background:#fff;color:#111}
+  button{font-size:18px;padding:14px;width:100%;margin:8px 0}
+  #status{font-size:20px;font-weight:bold;margin:14px 0;white-space:pre-wrap}
+  #env{font-size:15px;margin-bottom:10px;white-space:pre-wrap}
+  iframe{width:100%;height:240px;border:2px solid #888;display:none}
+</style>
+</head>
+<body>
+<h2>Mini App Test — postEvent</h2>
+<div id="env"></div>
+<button onclick="testBaseline()">1. Baseline: test bridge di origin ini</button>
+<button onclick="testP2()">2. Test P2: iframe lintas-origin</button>
+<button onclick="testP1()">3. Test P1: navigasi top frame</button>
+<div id="status">Belum ada tes. Jalankan tes 1 dulu.</div>
+<iframe id="f"></iframe>
+<script>
+// === UBAH INI bila nama repo berubah ===
+// Page B (origin penyerang) disajikan via jsDelivr dari repo yang sama.
+var B_URL = "https://cdn.jsdelivr.net/gh/muchlisnor/telegram-postevent-test@main/attacker-b.html";
+// =========================================
+function log(t){ document.getElementById('status').textContent = t; }
+(function(){
+  var p = window.TelegramWebviewProxy;
+  document.getElementById('env').textContent =
+    "TelegramWebviewProxy: " + (p ? "ADA" : "TIDAK ADA") +
+    "\norigin halaman ini: " + location.origin;
+})();
+function tryBridge(label){
+  var p = window.TelegramWebviewProxy;
+  if(!p){ log(label + ": BRIDGE TIDAK ADA di origin ini."); return false; }
+  try {
+    p.postEvent('web_app_expand', '');
+    log(label + ": BRIDGE ADA — postEvent('web_app_expand') dipanggil.\nEfek yang diharapkan: Mini App mengembang (expand).");
+    return true;
+  } catch(e){
+    log(label + ": BRIDGE ADA tapi postEvent error: " + e.message);
+    return false;
+  }
+}
+function testBaseline(){ tryBridge("BASELINE"); }
+function testP2(){
+  var f = document.getElementById('f');
+  f.style.display = 'block';
+  f.src = B_URL + "?from=p2";
+  log("P2: iframe dimuat dari origin lain. Tunggu... hasil muncul di sini.");
+}
+function testP1(){
+  log("P1: pindah top frame ke origin lain...");
+  window.top.location.href = B_URL + "?from=p1";
+}
+window.addEventListener('message', function(e){
+  if(e.data && e.data.type === 'p2-result'){
+    log("P2 HASIL dari iframe (" + e.data.origin + "):\n" + e.data.text);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attacker Origin Test</title>
+<style>
+  body{font-family:sans-serif;padding:16px;background:#fff;color:#111}
+  #r{font-size:26px;font-weight:bold;white-space:pre-wrap}
+  .ok{color:green}.no{color:red}
+</style>
+</head>
+<body>
+<h2>Origin B (penyerang)</h2>
+<div id="r">Mengecek bridge...</div>
+<script>
+var q = new URLSearchParams(location.search);
+var from = q.get('from') || 'langsung';
+var p = window.TelegramWebviewProxy;
+var el = document.getElementById('r');
+var text;
+if(!p){
+  text = "HASIL (" + from + "): BRIDGE TIDAK ADA di origin ini.\nOrigin: " + location.origin;
+  el.textContent = text; el.className = 'no';
+} else {
+  var called = false, err = '';
+  try { p.postEvent('web_app_expand', ''); called = true; }
+  catch(e){ err = e.message; }
+  text = "HASIL (" + from + "): BRIDGE ADA di origin ini.\n" +
+    (called ? "postEvent('web_app_expand') DIPANGGIL.\nEfek yang diharapkan: Mini App mengembang." : "postEvent ERROR: " + err) +
+    "\nOrigin: " + location.origin;
+  el.textContent = text; el.className = 'ok';
+}
+// Laporkan ke parent bila di iframe (P2)
+if(window.top !== window.self){
+  try { window.parent.postMessage({type:'p2-result', origin: location.origin, text: text}, '*'); } catch(e){}
+}
+</script>
+</body>
+</html>
